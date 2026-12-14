@@ -24,6 +24,7 @@ services:
     container_name: api
     ports:
       - "8003:8000"
+    
 
   fastapi:
     build:
