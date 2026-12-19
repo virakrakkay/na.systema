@@ -5,7 +5,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py .
+# Copy the FastAPI server code (includes MongoDB-backed db.py)
+COPY fastapi/ .
 
 EXPOSE 8000
 

@@ -1,0 +1,12 @@
+.git
+.vscode
+.venv
+.env
+__pycache__
+*.pyc
+admin
+client
+server
+mongodb
+postgresql
+express

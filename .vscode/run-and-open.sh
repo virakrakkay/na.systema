@@ -14,14 +14,14 @@ for arg in "$@"; do
     *) services="$services $arg" ;;
   esac
 done
-[ -z "$services" ] && services="admin client api fastapi"
+[ -z "$services" ] && services="admin client postgresql mongodb fastapi express"
 
 for s in $services; do
   case "$s" in
     admin)   url="http://localhost:8001" ;;
     client)  url="http://localhost:8002" ;;
-    api)     url="http://localhost:8003/docs" ;;
-    fastapi) url="http://localhost:8004/docs" ;;
+    fastapi) url="http://localhost:8005/docs" ;;
+    express) url="http://localhost:7000" ;;
     *)       continue ;;
   esac
   echo "Opening $s: $url"
