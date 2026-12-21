@@ -8,7 +8,7 @@ services:
       dockerfile: Dockerfile
     container_name: virak-admin
     ports:
-      - "8004:80"
+      - "7000:80"
 
   client:
     build:
@@ -16,7 +16,7 @@ services:
       dockerfile: Dockerfile
     container_name: virak-client
     ports:
-      - "8002:80"
+      - "7001:80"
 
   fastapi:
     build:
@@ -26,7 +26,7 @@ services:
     environment:
       MONGO_URL: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@virak-mongodb:27017/?authSource=admin
     ports:
-      - "8005:8000"
+      - "7002:8000"
     depends_on:
       - virak-mongodb
 
@@ -39,4 +39,4 @@ services:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
     ports:
-      - "27018:27017"
+      - "7003:27017"
