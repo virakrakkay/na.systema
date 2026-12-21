@@ -4,112 +4,42 @@ services:
   admin:
     build:
       context: ./admin
+      dockerfile: Dockerfile
+    container_name: virak-admin
     ports:
       - "8001:80"
-    networks:
-      - network-chanvirak
 
   client:
     build:
       context: ./client
+      dockerfile: Dockerfile
+    container_name: virak-client
     ports:
       - "8002:80"
-    networks:
-      - network-chanvirak
-
-  postgresql:
-    build:
-      context: ./postgresql
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-admin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-adminadmin}
-      POSTGRES_DB: ${POSTGRES_DB:-database}
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-database}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - network-chanvirak
-
-  mongodb:
-    image: mongo:7
-    container_name: mongodb
-    restart: unless-stopped
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-adminadmin}
-      MONGO_INITDB_DATABASE: ${MONGO_DB:-database}
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "mongosh --norc --quiet --host 127.0.0.1 --port 27017 -u \"$$MONGO_INITDB_ROOT_USERNAME\" -p \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval \"quit(db.adminCommand({ ping: 1 }).ok ? 0 : 2)\"",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    networks:
-      - network-chanvirak
-
   fastapi:
     build:
       context: .
       dockerfile: fastapi/Dockerfile
-    environment:
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-adminadmin}@mongodb:27017/?authSource=admin
-      MONGO_DB: ${MONGO_DB:-database}
+    container_name: virak-fastapi
     ports:
-      - "8005:8000"
-    depends_on:
-      mongodb:
-        condition: service_healthy
-    healthcheck:
-      test:
-        - CMD
-        - python
-        - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 5s
-    networks:
-      - network-chanvirak
+      - "8003:8000"
 
-  express:
+  virak-mongodb:
     build:
-      context: ./express
+      context: .
+      dockerfile: mongodb/Dockerfile
+    container_name: virak-mongodb
     environment:
-      PORT: 8000
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
     ports:
-      - "7000:8000"
-    healthcheck:
-      test:
-        - CMD
-        - node
-        - -e
-        - "require('http').get('http://127.0.0.1:8000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - network-chanvirak
+      - "27017:27017"
 
-volumes:
-  postgres_data:
-  mongo_data:
-
-networks:
-  network-chanvirak:
-    name: network-chanvirak
-    driver: bridge
+  # Enable after you create express/Dockerfile
+  # express:
+  #   build:
+  #     context: .
+  #     dockerfile: express/Dockerfile
+  #   container_name: Rachhann-express
+  #   ports:
+  #     - "3000:3000"

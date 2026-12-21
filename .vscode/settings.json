@@ -10,5 +10,6 @@
       "label": "Compose Up",
       "template": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\.vscode\\run-and-open.ps1\" ${profileList} ${configurationFile} up ${detached}"
     }
-  ]
+  ],
+  "python.terminal.useEnvFile": true
 }
