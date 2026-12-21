@@ -1,3 +1,4 @@
+
 name: network-chanvirak
 
 services:
@@ -16,13 +17,18 @@ services:
     container_name: virak-client
     ports:
       - "8002:80"
+
   fastapi:
     build:
       context: .
       dockerfile: fastapi/Dockerfile
-    container_name: virak-fastapi
+    container_name: fastapi
+    environment:
+      MONGO_URL: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@virak-mongodb:27017/?authSource=admin
     ports:
-      - "8003:8000"
+      - "8005:8000"
+    depends_on:
+      - virak-mongodb
 
   virak-mongodb:
     build:
@@ -30,16 +36,7 @@ services:
       dockerfile: mongodb/Dockerfile
     container_name: virak-mongodb
     environment:
-      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
     ports:
-      - "27017:27017"
-
-  # Enable after you create express/Dockerfile
-  # express:
-  #   build:
-  #     context: .
-  #     dockerfile: express/Dockerfile
-  #   container_name: Rachhann-express
-  #   ports:
-  #     - "3000:3000"
+      - "27018:27017"

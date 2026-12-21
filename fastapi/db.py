@@ -5,11 +5,10 @@ from pymongo import AsyncMongoClient  # type: ignore[import-not-found]
 
 DATABASE = "virak_mongodb"
 
-# Inside Docker, use the compose service name "mongodb" and the internal port 27017.
-MONGO_URL = os.getenv(
-    "MONGO_URL",
-    "mongodb://admin:adminadmin@mongodb:27017/?authSource=admin",
-)
+# Inside Docker, use the compose service name and internal port 27017.
+MONGO_URL = os.getenv("MONGO_URL")
+if not MONGO_URL:
+    raise RuntimeError("MONGO_URL environment variable must be set")
 
 client = AsyncMongoClient(MONGO_URL, serverSelectionTimeoutMS=5000)
 db = client[DATABASE]
